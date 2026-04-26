@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduTrack v2 – Coaching Centre Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f4f7ff;
+  --card: #fff;
+  --primary: #2563eb;
+  --primary-dark: #1e40af;
+  --accent: #f59e0b;
+  --green: #10b981;
+  --red: #ef4444;
+  --purple: #7c3aed;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 2px 16px rgba(37,99,235,0.10);
+  --r: 14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Sora','Noto Sans Devanagari',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── AUTH ── */
+#auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#2563eb 100%);padding:20px;position:relative;overflow:hidden;}
+#auth-screen::before{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(37,99,235,0.3),transparent 70%);top:-100px;right:-100px;border-radius:50%;}
+#auth-screen::after{content:'';position:absolute;width:300px;height:300px;background:radial-gradient(circle,rgba(245,158,11,0.15),transparent 70%);bottom:-50px;left:-50px;border-radius:50%;}
+.auth-box{background:rgba(255,255,255,0.97);border-radius:24px;padding:36px 32px;width:100%;max-width:400px;box-shadow:0 24px 64px rgba(0,0,0,0.25);position:relative;z-index:1;}
+.auth-logo{text-align:center;margin-bottom:24px;}
+.auth-logo .icon{font-size:48px;display:block;margin-bottom:6px;}
+.auth-logo h1{font-size:28px;font-weight:800;color:var(--primary);letter-spacing:-1px;}
+.auth-logo p{font-size:12px;color:var(--muted);margin-top:3px;}
+.auth-tabs{display:flex;background:#f1f5f9;border-radius:12px;padding:4px;margin-bottom:20px;gap:4px;}
+.auth-tab{flex:1;padding:9px;border:none;background:none;border-radius:9px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);transition:all .2s;}
+.auth-tab.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,0.10);}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;}
+.fg input,.fg select{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:13px;color:var(--text);background:#f8fafc;outline:none;transition:border .2s;}
+.fg input:focus,.fg select:focus{border-color:var(--primary);background:#fff;}
+.btn-p{width:100%;padding:12px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border:none;border-radius:11px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s;margin-top:4px;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.35);}
+.auth-divider{text-align:center;font-size:12px;color:var(--muted);margin:14px 0;position:relative;}
+.auth-divider::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--border);}
+.auth-divider span{background:#fff;padding:0 10px;position:relative;}
+.admin-btn{width:100%;padding:11px;background:linear-gradient(135deg,#1e1b4b,var(--purple));color:#fff;border:none;border-radius:11px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.auth-msg{text-align:center;margin-top:12px;font-size:12px;color:var(--red);min-height:16px;}
+
+/* ── ADMIN SCREEN ── */
+#admin-screen{display:none;min-height:100vh;background:linear-gradient(135deg,#0f172a,#1e1b4b);}
+.admin-top{background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.1);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;}
+.admin-top h2{font-size:18px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;}
+.admin-top h2 span{background:linear-gradient(135deg,var(--accent),#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.admin-content{padding:20px;max-width:700px;margin:0 auto;padding-bottom:30px;}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.admin-stat{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;text-align:center;}
+.admin-stat .val{font-size:26px;font-weight:800;color:#fff;}
+.admin-stat .lbl{font-size:11px;color:rgba(255,255,255,0.5);margin-top:3px;}
+.admin-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);border-radius:16px;padding:18px;margin-bottom:14px;}
+.admin-card h3{font-size:15px;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.centre-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.07);}
+.centre-row:last-child{border-bottom:none;}
+.centre-name{font-size:14px;font-weight:600;color:#fff;}
+.centre-meta{font-size:11px;color:rgba(255,255,255,0.45);margin-top:3px;}
+.centre-stats{display:flex;gap:10px;align-items:center;}
+.c-stat{background:rgba(255,255,255,0.08);border-radius:8px;padding:4px 10px;font-size:11px;color:rgba(255,255,255,0.7);font-weight:600;}
+.btn-block{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;}
+
+/* ── APP SCREEN ── */
+#app-screen{display:none;min-height:100vh;}
+.topbar{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(37,99,235,.3);}
+.topbar h2{font-size:18px;font-weight:800;letter-spacing:-.5px;}
+.topbar p{font-size:11px;opacity:.7;margin-top:1px;}
+.topbar-btns{display:flex;gap:8px;}
+.t-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:5px 12px;border-radius:20px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,.08);}
+.nav-btn{flex:1;padding:9px 4px 7px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:10px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s;}
+.nav-icon{font-size:19px;}
+.nav-btn.active{color:var(--primary);}
+.content{padding:14px;padding-bottom:78px;max-width:700px;margin:0 auto;}
+
+/* ── COMPONENTS ── */
+.card{background:#fff;border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px;border:1px solid var(--border);}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat-card{background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--shadow);border-left:3px solid var(--primary);}
+.stat-card.g{border-left-color:var(--green);}
+.stat-card.a{border-left-color:var(--accent);}
+.stat-card.r{border-left-color:var(--red);}
+.stat-icon{font-size:22px;margin-bottom:4px;}
+.stat-val{font-size:20px;font-weight:800;}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sec-title{font-size:17px;font-weight:800;}
+.btn-add{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border:none;border-radius:10px;padding:8px 14px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;}
+.student-card{background:#fff;border-radius:var(--r);padding:13px 15px;box-shadow:var(--shadow);margin-bottom:9px;border:1px solid var(--border);}
+.sname{font-size:15px;font-weight:700;}
+.smeta{font-size:11px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;}
+.bb{background:#eff6ff;color:var(--primary);}
+.bg{background:#f0fdf4;color:var(--green);}
+.ba{background:#fffbeb;color:#b45309;}
+.br{background:#fef2f2;color:var(--red);}
+.bp{background:#faf5ff;color:var(--purple);}
+.form-panel{background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:var(--r);padding:16px;margin-bottom:14px;}
+.form-panel h3{font-size:14px;font-weight:700;color:var(--primary);margin-bottom:12px;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.factions{display:flex;gap:8px;margin-top:12px;}
+.btn-save{background:var(--green);color:#fff;border:none;border-radius:9px;padding:9px 20px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;}
+.btn-cancel{background:#f1f5f9;color:var(--muted);border:none;border-radius:9px;padding:9px 16px;cursor:pointer;font-family:inherit;font-size:13px;}
+.btn-sm{padding:4px 10px;border-radius:7px;border:none;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;}
+.btn-d{background:#fef2f2;color:var(--red);}
+.btn-s{background:#f0fdf4;color:var(--green);}
+.filter-bar{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;}
+.fbtn{padding:5px 13px;border-radius:20px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;}
+.fbtn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.sum-bar{display:flex;gap:8px;margin-bottom:12px;}
+.sum-item{flex:1;background:#fff;border-radius:10px;padding:11px;text-align:center;box-shadow:var(--shadow);}
+.sum-item .v{font-size:16px;font-weight:800;}
+.sum-item .l{font-size:10px;color:var(--muted);margin-top:2px;}
+.att-card{background:#fff;border-radius:var(--r);padding:12px 15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow);border:1px solid var(--border);}
+.att-p{border-left:3px solid var(--green);}
+.att-a{border-left:3px solid var(--red);}
+.att-tog{padding:7px 16px;border-radius:9px;border:none;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;}
+.att-tog.p{background:#f0fdf4;color:var(--green);}
+.att-tog.a{background:#fef2f2;color:var(--red);}
+.fee-table{width:100%;border-collapse:collapse;font-size:12px;}
+.fee-table th{padding:9px 10px;text-align:left;background:#f8fafc;color:var(--muted);font-weight:700;font-size:11px;border-bottom:1px solid var(--border);}
+.fee-table td{padding:10px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;}
+.fee-bar{height:5px;background:#e2e8f0;border-radius:3px;margin-top:3px;overflow:hidden;}
+.fee-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),#34d399);}
+.day-hdr{font-size:13px;font-weight:800;color:var(--primary);padding:5px 0;border-bottom:2px solid var(--primary);margin:14px 0 8px;}
+.slot-card{background:#fff;border-radius:10px;padding:11px 14px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow);border:1px solid var(--border);}
+.notice-card{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);}
+.ni{border-left:3px solid var(--primary);}
+.nw{border-left:3px solid var(--accent);}
+.ntitle{font-size:14px;font-weight:700;}
+.nmsg{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
+.ndate{font-size:10px;color:#94a3b8;margin-top:6px;}
+.empty-state{text-align:center;padding:36px 20px;color:var(--muted);}
+.empty-state .ei{font-size:44px;margin-bottom:10px;}
+.empty-state p{font-size:13px;}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.notif-toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+.notif-toast.show{opacity:1;}
+@media(max-width:400px){.fgrid{grid-template-columns:1fr;}.admin-stat-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="notif-toast" id="toast"></div>
+
+<!-- ══ AUTH SCREEN ══ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <span class="icon">🎓</span>
+      <h1>EduTrack</h1>
+      <p id="auth-sub">Coaching Centre Management System</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuth('login')" id="tab-login">Login</button>
+      <button class="auth-tab" onclick="switchAuth('signup')" id="tab-signup">Sign Up</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="fg"><label>Email</label><input type="email" id="l-email" placeholder="your@email.com"/></div>
+      <div class="fg"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••"/></div>
+      <button class="btn-p" onclick="doLogin()" id="l-btn"><span id="l-btn-t">Login to Dashboard</span></button>
+    </div>
+    <!-- SIGNUP -->
+    <div id="signup-form" style="display:none">
+      <div class="fg"><label>Coaching Centre Name</label><input type="text" id="s-cname" placeholder="e.g. Bright Future Coaching"/></div>
+      <div class="fg"><label>Your Name</label><input type="text" id="s-name" placeholder="Your full name"/></div>
+      <div class="fg"><label>Email</label><input type="email" id="s-email" placeholder="your@email.com"/></div>
+      <div class="fg"><label>Password (min 6 chars)</label><input type="password" id="s-pass" placeholder="••••••••"/></div>
+      <div class="fg"><label>City</label><input type="text" id="s-city" placeholder="e.g. Kanpur"/></div>
+      <button class="btn-p" onclick="doSignup()" id="s-btn"><span id="s-btn-t">Create Free Account</span></button>
+    </div>
+    <!-- ADMIN LOGIN -->
+    <div id="admin-login-form" style="display:none">
+      <div style="background:#1e1b4b;border-radius:12px;padding:14px;margin-bottom:14px;text-align:center;">
+        <div style="font-size:28px;margin-bottom:4px;">👑</div>
+        <div style="color:#a5b4fc;font-size:13px;font-weight:700;">Super Admin Access</div>
+        <div style="color:#6366f1;font-size:11px;margin-top:3px;">EduTrack Owner Only</div>
+      </div>
+      <div class="fg"><label style="color:#6366f1;">Admin Email</label><input type="email" id="a-email" placeholder="admin@edutrack.in"/></div>
+      <div class="fg"><label style="color:#6366f1;">Admin Password</label><input type="password" id="a-pass" placeholder="••••••••"/></div>
+      <button class="btn-p" onclick="doAdminLogin()" style="background:linear-gradient(135deg,#1e1b4b,#7c3aed);" id="a-btn"><span id="a-btn-t">👑 Enter Admin Panel</span></button>
+      <button onclick="switchAuth('login')" style="width:100%;margin-top:8px;background:none;border:none;color:var(--muted);font-family:inherit;font-size:12px;cursor:pointer;">← Back to normal login</button>
+    </div>
+    <div class="auth-msg" id="auth-msg"></div>
+  </div>
+</div>
+
+<!-- ══ ADMIN SCREEN ══ -->
+<div id="admin-screen">
+  <div class="admin-top">
+    <h2>👑 <span>EduTrack Admin</span></h2>
+    <button class="t-btn" onclick="doLogout()" style="background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.3);">Logout</button>
+  </div>
+  <div class="admin-content">
+    <div class="admin-stat-grid" id="admin-stats">
+      <div class="admin-stat"><div class="val" id="as-centres">0</div><div class="lbl">Total Centres</div></div>
+      <div class="admin-stat"><div class="val" id="as-students">0</div><div class="lbl">Total Students</div></div>
+      <div class="admin-stat"><div class="val" id="as-revenue">₹0</div><div class="lbl">Total Revenue</div></div>
+    </div>
+    <div class="admin-card">
+      <h3>🏫 Registered Coaching Centres</h3>
+      <div id="centres-list"><div style="color:rgba(255,255,255,0.4);font-size:13px;">Loading...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP SCREEN ══ -->
+<div id="app-screen">
+  <div class="topbar">
+    <div>
+      <h2>🎓 EduTrack</h2>
+      <p id="centre-display">Loading...</p>
+    </div>
+    <div class="topbar-btns">
+      <button class="t-btn" onclick="toggleLang()" id="lang-btn">हिं</button>
+      <button class="t-btn" onclick="doLogout()">Exit</button>
+    </div>
+  </div>
+  <div class="content" id="main-content"></div>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showTab('dashboard')" id="nav-dashboard"><span class="nav-icon">📊</span><span data-en="Home" data-hi="होम">Home</span></button>
+    <button class="nav-btn" onclick="showTab('students')" id="nav-students"><span class="nav-icon">👨‍🎓</span><span data-en="Students" data-hi="छात्र">Students</span></button>
+    <button class="nav-btn" onclick="showTab('fees')" id="nav-fees"><span class="nav-icon">💰</span><span data-en="Fees" data-hi="शुल्क">Fees</span></button>
+    <button class="nav-btn" onclick="showTab('attendance')" id="nav-attendance"><span class="nav-icon">✅</span><span data-en="Attend." data-hi="उपस्थिति">Attend.</span></button>
+    <button class="nav-btn" onclick="showTab('timetable')" id="nav-timetable"><span class="nav-icon">📅</span><span data-en="Time" data-hi="समय">Time</span></button>
+    <button class="nav-btn" onclick="showTab('notices')" id="nav-notices"><span class="nav-icon">📢</span><span data-en="Notice" data-hi="सूचना">Notice</span></button>
+  </nav>
+</div>
+
+<script>
+// Secret admin access via URL hash — nobody can see this!
+// You access admin by going to: yoursite.com/EduTrack-v2.html#admin
+window.addEventListener("load", () => {
+  if(window.location.hash === "#admin") {
+    document.getElementById("login-form").style.display = "none";
+    document.getElementById("admin-login-form").style.display = "block";
+    document.querySelectorAll(".auth-tab").forEach(b => b.style.display = "none");
+  }
+});
+window.addEventListener("hashchange", () => {
+  if(window.location.hash === "#admin") {
+    document.getElementById("login-form").style.display = "none";
+    document.getElementById("signup-form").style.display = "none";
+    document.getElementById("admin-login-form").style.display = "block";
+    document.querySelectorAll(".auth-tab").forEach(b => b.style.display = "none");
+  }
+});
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, updateDoc, setDoc, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── YOUR FIREBASE CONFIG ──────────────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyB5upI0iiK7ES_qLgjg8RjtadiBxlOum6U",
+  authDomain: "edutrack-5bee6.firebaseapp.com",
+  projectId: "edutrack-5bee6",
+  storageBucket: "edutrack-5bee6.firebasestorage.app",
+  messagingSenderId: "1092561452055",
+  appId: "1:1092561452055:web:48fb7d0db8e8797f023052"
+};
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── ADMIN CONFIG (CHANGE THESE!) ──────────────────────────────────────────────
+const ADMIN_EMAIL = "sankalp@edutrack.in";   // 👑 Your secret admin email
+const ADMIN_PASS  = "Sankalp@Admin2025";      // 👑 Your secret admin password
+// ─────────────────────────────────────────────────────────────────────────────
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentUser = null, centreName = "", isAdmin = false;
+let students = [], attendance = {}, timetable = [], notices = [];
+let currentTab = "dashboard", isHindi = false;
+let attendanceDate = new Date().toISOString().split("T")[0];
+let feeFilter = "all";
+
+const COURSES = ["Mathematics","Science","English","Hindi","Computer","Physics","Chemistry","Biology","Accountancy","Economics"];
+const BATCHES = ["Morning","Afternoon","Evening"];
+const CLASS_STD = ["8th","9th","10th","11th Science","11th Commerce","11th Arts","12th Science","12th Commerce","12th Arts","Engineering","B.Sc","B.Com","B.A","MBA","Other"];
+const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+const T = {
+  en:{dashboard:"Dashboard",students:"Students",fees:"Fees",attendance:"Attendance",timetable:"Timetable",notices:"Notices",totalStudents:"Total Students",presentToday:"Present Today",collected:"Collected",pending:"Pending",recentNotices:"Recent Notices",todayAttendance:"Today's Attendance",enrollStudent:"+ Enroll Student",newStudent:"New Student",studentName:"Student Name",phone:"Phone Number",monthlyFee:"Monthly Fee (₹)",course:"Course",batch:"Batch",classStd:"Class / Standard",save:"Save",cancel:"Cancel",remove:"Remove",markPaid:"Mark Paid",feeTracking:"Fee Tracking",all:"All",paid:"Paid",pendingF:"Pending",totalCollected:"Total Collected",totalPending:"Total Pending",attReg:"Attendance Register",present:"✅ Present",absent:"❌ Absent",weekly:"Weekly Timetable",addSlot:"+ Add Slot",day:"Day",time:"Time",subject:"Subject",teacher:"Teacher",noticesTitle:"Notices & Announcements",addNotice:"+ Add Notice",title:"Title",message:"Message",type:"Type",info:"ℹ️ Info",warning:"⚠️ Warning",post:"Post",noStudents:"No students yet!",noNotices:"No notices yet.",},
+  hi:{dashboard:"डैशबोर्ड",students:"छात्र",fees:"शुल्क",attendance:"उपस्थिति",timetable:"समय-सारणी",notices:"सूचनाएं",totalStudents:"कुल छात्र",presentToday:"आज उपस्थित",collected:"जमा शुल्क",pending:"बकाया",recentNotices:"हालिया सूचनाएं",todayAttendance:"आज की उपस्थिति",enrollStudent:"+ छात्र जोड़ें",newStudent:"नया छात्र",studentName:"छात्र का नाम",phone:"फोन नंबर",monthlyFee:"मासिक शुल्क (₹)",course:"विषय",batch:"बैच",classStd:"कक्षा",save:"सहेजें",cancel:"रद्द करें",remove:"हटाएं",markPaid:"भुगतान करें",feeTracking:"शुल्क ट्रैकर",all:"सभी",paid:"भुगतान हो गया",pendingF:"बकाया",totalCollected:"कुल जमा",totalPending:"कुल बकाया",attReg:"उपस्थिति रजिस्टर",present:"✅ उपस्थित",absent:"❌ अनुपस्थित",weekly:"साप्ताहिक समय-सारणी",addSlot:"+ स्लॉट जोड़ें",day:"दिन",time:"समय",subject:"विषय",teacher:"शिक्षक",noticesTitle:"सूचनाएं और घोषणाएं",addNotice:"+ सूचना जोड़ें",title:"शीर्षक",message:"संदेश",type:"प्रकार",info:"ℹ️ जानकारी",warning:"⚠️ चेतावनी",post:"पोस्ट करें",noStudents:"अभी कोई छात्र नहीं!",noNotices:"अभी कोई सूचना नहीं।",}
+};
+const t = k => (isHindi ? T.hi : T.en)[k] || k;
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2500); }
+
+// ── AUTH ──────────────────────────────────────────────────────────────────────
+window.switchAuth = (m) => {
+  ["login","signup","admin"].forEach(x=>{ document.getElementById(x+"-login-form")||document.getElementById(x+"-form")?document.getElementById(x+(m==="admin"?"":"-form")).style.display="none":null; });
+  document.getElementById("login-form").style.display = m==="login"?"block":"none";
+  document.getElementById("signup-form").style.display = m==="signup"?"block":"none";
+  document.getElementById("admin-login-form").style.display = "none";
+  document.querySelectorAll(".auth-tab").forEach((b,i)=>b.classList.toggle("active",(m==="login"&&i===0)||(m==="signup"&&i===1)));
+  document.getElementById("auth-msg").textContent="";
+};
+
+window.showAdminLogin = () => {
+  document.getElementById("login-form").style.display="none";
+  document.getElementById("signup-form").style.display="none";
+  document.getElementById("admin-login-form").style.display="block";
+  document.getElementById("auth-msg").textContent="";
+};
+
+window.doAdminLogin = async () => {
+  const email = document.getElementById("a-email").value.trim();
+  const pass = document.getElementById("a-pass").value;
+  const btn = document.getElementById("a-btn");
+  if(!email||!pass){setMsg("Please fill all fields.");return;}
+  if(email!==ADMIN_EMAIL){setMsg("❌ Not an admin account.");return;}
+  btn.innerHTML='<span class="spinner"></span>';
+  try {
+    await signInWithEmailAndPassword(auth,email,pass);
+  } catch(e) {
+    // First time — create admin account
+    try {
+      await createUserWithEmailAndPassword(auth,email,pass);
+      await setDoc(doc(db,"admins",ADMIN_EMAIL),{email,createdAt:new Date().toISOString()});
+    } catch(e2) {
+      setMsg("Admin login failed.");
+      btn.innerHTML='<span id="a-btn-t">👑 Enter Admin Panel</span>';
+    }
+  }
+};
+
+window.doLogin = async () => {
+  const email=document.getElementById("l-email").value.trim();
+  const pass=document.getElementById("l-pass").value;
+  const btn=document.getElementById("l-btn");
+  if(!email||!pass){setMsg("Please fill all fields.");return;}
+  btn.innerHTML='<span class="spinner"></span>';
+  try { await signInWithEmailAndPassword(auth,email,pass); }
+  catch(e){ setMsg("Invalid email or password."); btn.innerHTML='<span>Login to Dashboard</span>'; }
+};
+
+window.doSignup = async () => {
+  const cname=document.getElementById("s-cname").value.trim();
+  const name=document.getElementById("s-name").value.trim();
+  const email=document.getElementById("s-email").value.trim();
+  const pass=document.getElementById("s-pass").value;
+  const city=document.getElementById("s-city").value.trim();
+  const btn=document.getElementById("s-btn");
+  if(!cname||!name||!email||!pass){setMsg("Please fill all fields.");return;}
+  if(pass.length<6){setMsg("Password must be at least 6 characters.");return;}
+  if(email===ADMIN_EMAIL){setMsg("This email is reserved.");return;}
+  btn.innerHTML='<span class="spinner"></span>';
+  try {
+    const cred=await createUserWithEmailAndPassword(auth,email,pass);
+    await setDoc(doc(db,"centres",cred.user.uid),{name:cname,ownerName:name,email,city,createdAt:new Date().toISOString(),students:0,revenue:0});
+    toast("✅ Account created successfully!");
+  } catch(e) {
+    setMsg(e.message.includes("email-already")?"Email already registered. Please login.":"Signup failed. Try again.");
+    btn.innerHTML='<span>Create Free Account</span>';
+  }
+};
+
+window.doLogout = async () => { await signOut(auth); };
+function setMsg(m){ document.getElementById("auth-msg").textContent=m; }
+
+onAuthStateChanged(auth, async(user) => {
+  if(user){
+    currentUser=user;
+    // Check if admin
+    if(user.email===ADMIN_EMAIL){
+      isAdmin=true;
+      document.getElementById("auth-screen").style.display="none";
+      document.getElementById("app-screen").style.display="none";
+      document.getElementById("admin-screen").style.display="block";
+      await loadAdminData();
+    } else {
+      isAdmin=false;
+      document.getElementById("auth-screen").style.display="none";
+      document.getElementById("admin-screen").style.display="none";
+      document.getElementById("app-screen").style.display="block";
+      const snap=await getDoc(doc(db,"centres",user.uid));
+      centreName=snap.exists()?snap.data().name:"My Coaching Centre";
+      document.getElementById("centre-display").textContent=centreName;
+      await loadAll();
+      showTab("dashboard");
+    }
+  } else {
+    currentUser=null; isAdmin=false;
+    document.getElementById("auth-screen").style.display="flex";
+    document.getElementById("app-screen").style.display="none";
+    document.getElementById("admin-screen").style.display="none";
+  }
+});
+
+// ── ADMIN DATA ────────────────────────────────────────────────────────────────
+async function loadAdminData(){
+  const snap=await getDocs(collection(db,"centres"));
+  const centres=snap.docs.map(d=>({id:d.id,...d.data()}));
+  let totalStudents=0, totalRevenue=0;
+
+  // Load student counts for each centre
+  for(const c of centres){
+    const sSnap=await getDocs(collection(db,"centres",c.id,"students"));
+    c._students=sSnap.docs.length;
+    c._revenue=sSnap.docs.reduce((s,d)=>s+(d.data().paid||0),0);
+    totalStudents+=c._students;
+    totalRevenue+=c._revenue;
+  }
+
+  document.getElementById("as-centres").textContent=centres.length;
+  document.getElementById("as-students").textContent=totalStudents;
+  document.getElementById("as-revenue").textContent="₹"+totalRevenue.toLocaleString();
+
+  const list=document.getElementById("centres-list");
+  if(centres.length===0){ list.innerHTML='<div style="color:rgba(255,255,255,0.4);font-size:13px;">No coaching centres registered yet.</div>'; return; }
+  list.innerHTML=centres.map(c=>`
+    <div class="centre-row">
+      <div>
+        <div class="centre-name">🏫 ${c.name}</div>
+        <div class="centre-meta">👤 ${c.ownerName||"—"} &nbsp;·&nbsp; 📍 ${c.city||"—"} &nbsp;·&nbsp; ✉️ ${c.email}</div>
+        <div class="centre-meta" style="margin-top:3px;">📅 Joined: ${c.createdAt?c.createdAt.split("T")[0]:"—"}</div>
+      </div>
+      <div class="centre-stats">
+        <span class="c-stat">👨‍🎓 ${c._students}</span>
+        <span class="c-stat">💰 ₹${c._revenue.toLocaleString()}</span>
+      </div>
+    </div>`).join("");
+}
+
+// ── FIRESTORE HELPERS ─────────────────────────────────────────────────────────
+const col = name => collection(db,"centres",currentUser.uid,name);
+const dRef = (name,id) => doc(db,"centres",currentUser.uid,name,id);
+
+async function loadAll(){
+  const [sS,tS,nS,aS]=await Promise.all([getDocs(col("students")),getDocs(col("timetable")),getDocs(col("notices")),getDocs(col("attendance"))]);
+  students=sS.docs.map(d=>({id:d.id,...d.data()}));
+  timetable=tS.docs.map(d=>({id:d.id,...d.data()}));
+  notices=nS.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.date.localeCompare(a.date));
+  attendance={};
+  aS.docs.forEach(d=>{attendance[d.id]=d.data();});
+}
+
+// ── LANGUAGE ──────────────────────────────────────────────────────────────────
+window.toggleLang = () => {
+  isHindi=!isHindi;
+  document.getElementById("lang-btn").textContent=isHindi?"EN":"हिं";
+  document.querySelectorAll("[data-en]").forEach(el=>{el.textContent=isHindi?el.dataset.hi:el.dataset.en;});
+  showTab(currentTab);
+};
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+window.showTab = tab => {
+  currentTab=tab;
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("nav-"+tab)?.classList.add("active");
+  const c=document.getElementById("main-content");
+  if(tab==="dashboard") c.innerHTML=renderDash();
+  else if(tab==="students") c.innerHTML=renderStudents();
+  else if(tab==="fees") c.innerHTML=renderFees();
+  else if(tab==="attendance") c.innerHTML=renderAtt();
+  else if(tab==="timetable") c.innerHTML=renderTT();
+  else if(tab==="notices") c.innerHTML=renderNotices();
+};
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDash(){
+  const todayAtt=attendance[attendanceDate]||{};
+  const present=students.filter(s=>todayAtt[s.id]).length;
+  const collected=students.reduce((s,st)=>s+st.paid,0);
+  const pend=students.reduce((s,st)=>s+(st.fee-st.paid),0);
+  return `<div style="padding-top:4px">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">👋 ${isHindi?"स्वागत है,":"Welcome,"} <b>${centreName}</b></div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-icon">👨‍🎓</div><div class="stat-val">${students.length}</div><div class="stat-lbl">${t("totalStudents")}</div></div>
+      <div class="stat-card g"><div class="stat-icon">✅</div><div class="stat-val">${present}/${students.length}</div><div class="stat-lbl">${t("presentToday")}</div></div>
+      <div class="stat-card a"><div class="stat-icon">💰</div><div class="stat-val">₹${collected.toLocaleString()}</div><div class="stat-lbl">${t("collected")}</div></div>
+      <div class="stat-card r"><div class="stat-icon">⚠️</div><div class="stat-val">₹${pend.toLocaleString()}</div><div class="stat-lbl">${t("pending")}</div></div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:800;margin-bottom:10px;">📢 ${t("recentNotices")}</div>
+      ${notices.slice(0,2).map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--border);">
+        <div style="font-weight:700;font-size:13px;color:${n.type==="warning"?"#b45309":"var(--primary)"};">${n.title}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${n.message}</div>
+      </div>`).join("")||`<div style="color:var(--muted);font-size:12px;">${t("noNotices")}</div>`}
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:800;margin-bottom:10px;">📋 ${t("todayAttendance")} — ${attendanceDate}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        ${students.map(s=>`<span class="badge ${todayAtt[s.id]?"bg":"br"}">${todayAtt[s.id]?"✅":"❌"} ${s.name}${s.classStd?` (${s.classStd})`:""}</span>`).join("")||`<span style="color:var(--muted);font-size:12px;">${t("noStudents")}</span>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── STUDENTS ──────────────────────────────────────────────────────────────────
+function renderStudents(){
+  return `<div class="sec-hdr"><span class="sec-title">👨‍🎓 ${t("students")}</span><button class="btn-add" onclick="toggleSForm()">${t("enrollStudent")}</button></div>
+  <div id="sform-wrap"></div>
+  ${students.length===0?`<div class="empty-state"><div class="ei">👨‍🎓</div><p>${t("noStudents")}</p></div>`:""}
+  ${students.map(s=>`<div class="student-card">
+    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+      <span class="sname">${s.name}</span>
+      ${s.classStd?`<span class="badge bb">🎓 ${s.classStd}</span>`:""}
+      <span class="badge ${s.paid>=s.fee?"bg":"ba"}">${s.paid>=s.fee?"✅ Paid":"⚠️ ₹"+(s.fee-s.paid)+" due"}</span>
+    </div>
+    <div class="smeta"><span>📚 ${s.course}</span><span>⏰ ${s.batch}</span><span>📞 ${s.phone}</span></div>
+    <div style="margin-top:8px;"><button class="btn-sm btn-d" onclick="removeStudent('${s.id}','${s.name}')">${t("remove")}</button></div>
+  </div>`).join("")}`;
+}
+
+function sForm(){
+  return `<div class="form-panel"><h3>📝 ${t("newStudent")}</h3>
+  <div class="fgrid">
+    <div class="fg"><label>${t("studentName")}</label><input id="f-name" placeholder="e.g. Ravi Kumar"/></div>
+    <div class="fg"><label>${t("phone")}</label><input id="f-phone" placeholder="10-digit"/></div>
+    <div class="fg"><label>${t("monthlyFee")}</label><input id="f-fee" type="number" placeholder="e.g. 2500"/></div>
+    <div class="fg"><label>${t("classStd")}</label><select id="f-class">${CLASS_STD.map(c=>`<option>${c}</option>`).join("")}</select></div>
+    <div class="fg"><label>${t("course")}</label><select id="f-course">${COURSES.map(c=>`<option>${c}</option>`).join("")}</select></div>
+    <div class="fg"><label>${t("batch")}</label><select id="f-batch">${BATCHES.map(b=>`<option>${b}</option>`).join("")}</select></div>
+  </div>
+  <div class="factions"><button class="btn-save" onclick="saveStudent()">${t("save")}</button><button class="btn-cancel" onclick="toggleSForm()">${t("cancel")}</button></div>
+  </div>`;
+}
+
+window.toggleSForm = () => { const w=document.getElementById("sform-wrap"); if(w) w.innerHTML=w.innerHTML?"":sForm(); };
+
+window.saveStudent = async () => {
+  const name=document.getElementById("f-name")?.value.trim();
+  const phone=document.getElementById("f-phone")?.value.trim();
+  const fee=Number(document.getElementById("f-fee")?.value);
+  const classStd=document.getElementById("f-class")?.value;
+  const course=document.getElementById("f-course")?.value;
+  const batch=document.getElementById("f-batch")?.value;
+  if(!name||!fee){toast("⚠️ Please enter name and fee.");return;}
+  const ref=await addDoc(col("students"),{name,phone,fee,paid:0,classStd,course,batch,createdAt:new Date().toISOString()});
+  students.push({id:ref.id,name,phone,fee,paid:0,classStd,course,batch});
+  toast("✅ "+name+" enrolled!");
+  showTab("students");
+};
+
+window.removeStudent = async (id,name) => {
+  if(!confirm(`Remove ${name}?`)) return;
+  await deleteDoc(dRef("students",id));
+  students=students.filter(s=>s.id!==id);
+  toast("🗑️ "+name+" removed.");
+  showTab("students");
+};
+
+// ── FEES ──────────────────────────────────────────────────────────────────────
+function renderFees(){
+  const filtered=feeFilter==="paid"?students.filter(s=>s.paid>=s.fee):feeFilter==="pending"?students.filter(s=>s.paid<s.fee):students;
+  const collected=students.reduce((s,st)=>s+st.paid,0);
+  const pend=students.reduce((s,st)=>s+(st.fee-st.paid),0);
+  return `<div class="sec-hdr"><span class="sec-title">💰 ${t("feeTracking")}</span></div>
+  <div class="sum-bar">
+    <div class="sum-item"><div class="v" style="color:var(--green)">₹${collected.toLocaleString()}</div><div class="l">${t("totalCollected")}</div></div>
+    <div class="sum-item"><div class="v" style="color:var(--red)">₹${pend.toLocaleString()}</div><div class="l">${t("totalPending")}</div></div>
+  </div>
+  <div class="filter-bar">
+    <button class="fbtn ${feeFilter==="all"?"active":""}" onclick="setFF('all')">${t("all")}</button>
+    <button class="fbtn ${feeFilter==="paid"?"active":""}" onclick="setFF('paid')">${t("paid")}</button>
+    <button class="fbtn ${feeFilter==="pending"?"active":""}" onclick="setFF('pending')">${t("pendingF")}</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="fee-table"><thead><tr>
+      <th>${t("studentName")}</th><th>${t("classStd")}</th><th>${t("course")}</th><th>Status</th><th></th>
+    </tr></thead><tbody>
+    ${filtered.map(s=>{const pct=Math.round((s.paid/s.fee)*100);return`<tr>
+      <td><b>${s.name}</b></td>
+      <td><span class="badge bb">${s.classStd||"—"}</span></td>
+      <td style="color:var(--muted)">${s.course}</td>
+      <td><div style="font-size:11px;font-weight:700;color:${s.paid>=s.fee?"var(--green)":"var(--red)"}">₹${s.paid}/₹${s.fee}</div><div class="fee-bar"><div class="fee-bar-fill" style="width:${pct}%"></div></div></td>
+      <td>${s.paid<s.fee?`<button class="btn-sm btn-s" onclick="markPaid('${s.id}')">${t("markPaid")}</button>`:""}</td>
+    </tr>`;}).join("")}
+    </tbody></table>
+  </div>`;
+}
+
+window.setFF = f => { feeFilter=f; showTab("fees"); };
+window.markPaid = async id => {
+  const s=students.find(x=>x.id===id); if(!s) return;
+  await updateDoc(dRef("students",id),{paid:s.fee}); s.paid=s.fee;
+  toast("💰 Fee marked as paid!");
+  showTab("fees");
+};
+
+// ── ATTENDANCE ────────────────────────────────────────────────────────────────
+function renderAtt(){
+  const todayAtt=attendance[attendanceDate]||{};
+  const present=students.filter(s=>todayAtt[s.id]).length;
+  return `<div class="sec-hdr"><span class="sec-title">✅ ${t("attReg")}</span>
+    <input type="date" value="${attendanceDate}" onchange="setAttDate(this.value)" style="border:1.5px solid var(--border);border-radius:9px;padding:6px 10px;font-family:inherit;font-size:12px;background:#fff;"/>
+  </div>
+  <div class="sum-bar">
+    <div class="sum-item"><div class="v" style="color:var(--green)">${present}</div><div class="l">${isHindi?"उपस्थित":"Present"}</div></div>
+    <div class="sum-item"><div class="v" style="color:var(--red)">${students.length-present}</div><div class="l">${isHindi?"अनुपस्थित":"Absent"}</div></div>
+    <div class="sum-item"><div class="v">${students.length}</div><div class="l">${isHindi?"कुल":"Total"}</div></div>
+  </div>
+  ${students.length===0?`<div class="empty-state"><div class="ei">✅</div><p>${t("noStudents")}</p></div>`:""}
+  ${students.map(s=>`<div class="att-card ${todayAtt[s.id]?"att-p":"att-a"}">
+    <div>
+      <div style="font-weight:700;font-size:14px;">${s.name}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;">${s.course} · ${s.batch}${s.classStd?` · 🎓 ${s.classStd}`:""}</div>
+    </div>
+    <button class="att-tog ${todayAtt[s.id]?"p":"a"}" onclick="toggleAtt('${s.id}')">${todayAtt[s.id]?t("present"):t("absent")}</button>
+  </div>`).join("")}`;
+}
+
+window.setAttDate = d => { attendanceDate=d; showTab("attendance"); };
+window.toggleAtt = async sid => {
+  const curr=(attendance[attendanceDate]||{})[sid]||false;
+  if(!attendance[attendanceDate]) attendance[attendanceDate]={};
+  attendance[attendanceDate][sid]=!curr;
+  await setDoc(dRef("attendance",attendanceDate),attendance[attendanceDate]);
+  showTab("attendance");
+};
+
+// ── TIMETABLE ─────────────────────────────────────────────────────────────────
+function renderTT(){
+  return `<div class="sec-hdr"><span class="sec-title">📅 ${t("weekly")}</span><button class="btn-add" onclick="toggleTTForm()">${t("addSlot")}</button></div>
+  <div id="ttform-wrap"></div>
+  ${DAYS.filter(d=>timetable.some(sl=>sl.day===d)).map(day=>`
+    <div class="day-hdr">${day}</div>
+    ${timetable.filter(sl=>sl.day===day).map(sl=>`<div class="slot-card">
+      <div><span style="font-weight:800;color:var(--primary);margin-right:8px;">${sl.time}</span><span style="font-weight:700;">${sl.subject}</span><span style="color:var(--muted);font-size:11px;margin-left:7px;">👨‍🏫 ${sl.teacher}</span></div>
+      <div style="display:flex;align-items:center;gap:7px;"><span class="badge bp">${sl.batch}</span><button class="btn-sm btn-d" onclick="removeSlot('${sl.id}')">✕</button></div>
+    </div>`).join("")}`).join("")||`<div class="empty-state"><div class="ei">📅</div><p>${isHindi?"कोई स्लॉट नहीं":"No slots yet. Add one!"}</p></div>`}`;
+}
+
+function ttForm(){
+  return `<div class="form-panel"><h3>➕ ${t("addSlot")}</h3>
+  <div class="fgrid">
+    <div class="fg"><label>${t("day")}</label><select id="sl-day">${DAYS.map(d=>`<option>${d}</option>`).join("")}</select></div>
+    <div class="fg"><label>${t("time")}</label><input id="sl-time" placeholder="e.g. 9:00 AM"/></div>
+    <div class="fg"><label>${t("subject")}</label><select id="sl-subj">${COURSES.map(c=>`<option>${c}</option>`).join("")}</select></div>
+    <div class="fg"><label>${t("teacher")}</label><input id="sl-teacher" placeholder="Teacher name"/></div>
+    <div class="fg"><label>${t("batch")}</label><select id="sl-batch">${BATCHES.map(b=>`<option>${b}</option>`).join("")}</select></div>
+  </div>
+  <div class="factions"><button class="btn-save" onclick="saveSlot()">${t("save")}</button><button class="btn-cancel" onclick="toggleTTForm()">${t("cancel")}</button></div>
+  </div>`;
+}
+
+window.toggleTTForm = () => { const w=document.getElementById("ttform-wrap"); if(w) w.innerHTML=w.innerHTML?"":ttForm(); };
+window.saveSlot = async () => {
+  const day=document.getElementById("sl-day")?.value;
+  const time=document.getElementById("sl-time")?.value.trim();
+  const subject=document.getElementById("sl-subj")?.value;
+  const teacher=document.getElementById("sl-teacher")?.value.trim();
+  const batch=document.getElementById("sl-batch")?.value;
+  if(!time||!teacher){toast("⚠️ Please fill time and teacher.");return;}
+  const ref=await addDoc(col("timetable"),{day,time,subject,teacher,batch});
+  timetable.push({id:ref.id,day,time,subject,teacher,batch});
+  toast("✅ Slot added!");
+  showTab("timetable");
+};
+window.removeSlot = async id => {
+  await deleteDoc(dRef("timetable",id));
+  timetable=timetable.filter(s=>s.id!==id);
+  toast("🗑️ Slot removed.");
+  showTab("timetable");
+};
+
+// ── NOTICES ───────────────────────────────────────────────────────────────────
+function renderNotices(){
+  return `<div class="sec-hdr"><span class="sec-title">📢 ${t("noticesTitle")}</span><button class="btn-add" onclick="toggleNForm()">${t("addNotice")}</button></div>
+  <div id="nform-wrap"></div>
+  ${notices.length===0?`<div class="empty-state"><div class="ei">📢</div><p>${t("noNotices")}</p></div>`:""}
+  ${notices.map(n=>`<div class="notice-card n${n.type==="warning"?"w":"i"}">
+    <div style="display:flex;justify-content:space-between;align-items:start;">
+      <div class="ntitle" style="color:${n.type==="warning"?"#b45309":"var(--primary)"};">${n.type==="warning"?"⚠️":"📢"} ${n.title}</div>
+      <button class="btn-sm btn-d" onclick="removeNotice('${n.id}')">✕</button>
+    </div>
+    <div class="nmsg">${n.message}</div>
+    <div class="ndate">📅 ${n.date}</div>
+  </div>`).join("")}`;
+}
+
+function nForm(){
+  return `<div class="form-panel"><h3>📝 ${t("addNotice")}</h3>
+  <div class="fg"><label>${t("title")}</label><input id="n-title" placeholder="Notice title"/></div>
+  <div class="fg"><label>${t("message")}</label><textarea id="n-msg" rows="3" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:inherit;font-size:13px;resize:vertical;background:#f8fafc;outline:none;" placeholder="Notice details..."></textarea></div>
+  <div class="fg"><label>${t("type")}</label><select id="n-type"><option value="info">${t("info")}</option><option value="warning">${t("warning")}</option></select></div>
+  <div class="factions"><button class="btn-save" onclick="saveNotice()">${t("post")}</button><button class="btn-cancel" onclick="toggleNForm()">${t("cancel")}</button></div>
+  </div>`;
+}
+
+window.toggleNForm = () => { const w=document.getElementById("nform-wrap"); if(w) w.innerHTML=w.innerHTML?"":nForm(); };
+window.saveNotice = async () => {
+  const title=document.getElementById("n-title")?.value.trim();
+  const message=document.getElementById("n-msg")?.value.trim();
+  const type=document.getElementById("n-type")?.value;
+  if(!title||!message){toast("⚠️ Please fill title and message.");return;}
+  const date=new Date().toISOString().split("T")[0];
+  const ref=await addDoc(col("notices"),{title,message,type,date});
+  notices.unshift({id:ref.id,title,message,type,date});
+  toast("✅ Notice posted!");
+  showTab("notices");
+};
+window.removeNotice = async id => {
+  await deleteDoc(dRef("notices",id));
+  notices=notices.filter(n=>n.id!==id);
+  toast("🗑️ Notice removed.");
+  showTab("notices");
+};
+</script>
+</body>
+</html>
